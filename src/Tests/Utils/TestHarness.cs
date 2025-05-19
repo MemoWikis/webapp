@@ -51,12 +51,10 @@ public sealed class TestHarness : IAsyncDisposable, IDisposable
     private HttpClient? _client;
 
     // Autofac scope coming from the running host (for Resolve<T> convenience)
-    private ILifetimeScope? _scope;
+    private ILifetimeScope? _scope;    public HttpClient Client => _client ?? throw new InvalidOperationException("Call InitAsync() first");
 
-    public HttpClient Client => _client ?? throw new InvalidOperationException("Call InitAsync() first");
-
-    public RawDbDataLoader DbData;
-    public RawMeilisearchDataLoader SearchData;
+    public RawDbDataLoader? DbData;
+    public RawMeilisearchDataLoader? SearchData;
 
     public string ConnectionString => _db.GetConnectionString();
     public string MeilisearchUrl => $"http://localhost:{_meiliSearch.GetMappedPublicPort(7700)}";
@@ -150,9 +148,14 @@ public sealed class TestHarness : IAsyncDisposable, IDisposable
         var configuration = SessionFactory.BuildTestConfiguration(ConnectionString);
         PerfLog("NHibernate bootstrap: Init");
 
-        if (!await SchemaExistsAsync())
+        if (await SchemaNeedsRebuild())
         {
             SessionFactory.BuildSchema();
+            
+            // Save the new schema version after building
+            var schemaHash = SessionFactory.CalculateSchemaHash();
+            SessionFactory.SaveSchemaVersion(schemaHash);
+            
             PerfLog("NHibernate bootstrap: Build schema");
         }
         else
@@ -162,6 +165,28 @@ public sealed class TestHarness : IAsyncDisposable, IDisposable
         }
 
         CreateAppVersionSetting(configuration);
+    }
+
+    private async Task<bool> SchemaNeedsRebuild()
+    {
+        bool needSchemaRebuild = !await SchemaExistsAsync();
+
+        // Check for schema changes if schema exists
+        if (!needSchemaRebuild)
+        {
+            // Calculate current schema definition hash
+            var newSchemaHash = SessionFactory.CalculateSchemaHash();
+            var currentSchemaHash = SessionFactory.GetCurrentSchemaHash();
+            
+            // If schema hash is different or missing, we need to rebuild
+            if (currentSchemaHash == null || currentSchemaHash != newSchemaHash)
+            {
+                needSchemaRebuild = true;
+                PerfLog("Schema changed - rebuilding");
+            }
+        }
+
+        return needSchemaRebuild;
     }
 
     private async Task ClearMeilisearchIndices()
