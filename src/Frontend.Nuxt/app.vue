@@ -268,12 +268,15 @@ onMounted(() => {
 watch(locale, () => {
 	userStore.updateLanguageSetting(locale.value)
 })
+
+const hideBreadcrumbPaths = ['/maintenance', '/neuigkeiten', '/news', '/actualites', '/noticias', '/themen', '/topics', '/sujets', '/temas', '/wikis', '/nutzer', '/users']
+const showBreadcrumb = computed(() => !hideBreadcrumbPaths.includes(route.path.toLowerCase()))
 </script>
 
 <template>
 	<HeaderNavigation />
-	<HeaderMain v-if="route.path.toLowerCase() !== '/maintenance'" :site="siteType"
-		:question-page-data="questionPageData" :breadcrumb-items="breadcrumbItems" />
+	<HeaderMain v-if="showBreadcrumb" :site="siteType" :question-page-data="questionPageData"
+		:breadcrumb-items="breadcrumbItems" />
 	<SideSheet :footer-pages="footerPages" />
 
 	<div class="nuxt-page" :class="{ 'modal-is-open': modalIsOpen }">
