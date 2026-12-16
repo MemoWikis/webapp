@@ -6,7 +6,7 @@ public class AiModelWhitelist : Entity
 {
     public virtual string ModelId { get; set; } = string.Empty;
     public virtual string DisplayName { get; set; } = string.Empty;
-    public virtual AiModelProvider Provider { get; set; }
+    public virtual AiTextModelProvider Provider { get; set; }
 
     /// <summary>
     /// Multiplier for memowikis token cost. E.g., 1 = base rate, 3 = 3x base rate

@@ -1778,7 +1778,7 @@
             "description": "Beschreibung:"
         },
         "upload": {
-            "header": "Seitenbild hochladen",
+            "header": "Seitenbild",
             "buttons": {
                 "loadPreview": "Vorschau laden",
                 "useImage": "Bild übernehmen",
@@ -1790,7 +1790,8 @@
             },
             "options": {
                 "wikimedia": "Bilder von Wikimedia verwenden.",
-                "custom": "Eigene Bilder"
+                "custom": "Eigene Bilder",
+                "ai": "KI-Bild"
             },
             "wikimedia": {
                 "info": "Bei Wikipedia/ Wikimedia sind viele Millionen Bilder zu finden, die frei genutzt werden können. Auf Wikimedia-Commons kannst du gezielt nach Inhalten suchen.",
@@ -1815,6 +1816,28 @@
                 "licenseText": "(Text der Lizenz)",
                 "namePlaceholder": "Name",
                 "useWikimedia": "Wir bitten dich das Bild auf Wikimedia hochzuladen und so einzubinden."
+            },
+            "ai": {
+                "info": "Generiere ein KI-Bild passend zum Thema der Seite. Wähle einen visuellen Stil aus.",
+                "styleLabel": "Visueller Stil",
+                "generate": "Bild generieren",
+                "generating": "Bild wird generiert...",
+                "success": "Das KI-Bild wurde erfolgreich generiert und gespeichert.",
+                "error": "Fehler bei der Bildgenerierung. Bitte versuche es erneut.",
+                "styles": {
+                    "plush": "Plüsch / Stofftierwelt",
+                    "plastic": "Glänzendes Plastik / Spielzeugwelt",
+                    "metal": "Metall / Industriewelt",
+                    "cardboard": "Karton / Papierkunst",
+                    "collage": "Material-Collage",
+                    "fairytale": "Märchen / Bilderbuch",
+                    "glass": "Glas / Kristallwelt",
+                    "nature": "Natur / Organisch",
+                    "modular": "Modulare Bausteinwelt",
+                    "neural": "Neural / Gehirnwelt",
+                    "energy": "Energie / Physik",
+                    "retro": "Retro Game / Pixel"
+                }
             }
         }
     },

@@ -1727,7 +1727,8 @@
             },
             "options": {
                 "wikimedia": "Images de Wikimedia",
-                "custom": "Images perso"
+                "custom": "Images perso",
+                "ai": "Image IA"
             },
             "wikimedia": {
                 "info": "Wikipédia/Wikimedia propose des millions d’images libres. Pour en trouver, utilise Wikimedia Commons.",
@@ -1750,6 +1751,28 @@
                 "licenseText": "(Texte de la licence)",
                 "namePlaceholder": "Nom",
                 "useWikimedia": "On te recommande de téléverser d’abord sur Wikimedia, puis de l’importer ici."
+            },
+            "ai": {
+                "info": "Génère une image IA adaptée au sujet de la page. Choisis un style visuel.",
+                "styleLabel": "Style visuel",
+                "generate": "Générer l'image",
+                "generating": "Génération en cours...",
+                "success": "L'image IA a été générée et enregistrée avec succès.",
+                "error": "Erreur lors de la génération de l'image. Réessaie.",
+                "styles": {
+                    "plush": "Peluche / Monde doux",
+                    "plastic": "Plastique brillant / Jouets",
+                    "metal": "Métal / Industrie",
+                    "cardboard": "Carton / Papier",
+                    "collage": "Collage de matériaux",
+                    "fairytale": "Conte de fées",
+                    "glass": "Verre / Cristal",
+                    "nature": "Nature / Organique",
+                    "modular": "Monde modulaire",
+                    "neural": "Neural / Cerveau",
+                    "energy": "Énergie / Physique",
+                    "retro": "Rétro Game / Pixel"
+                }
             }
         }
     },

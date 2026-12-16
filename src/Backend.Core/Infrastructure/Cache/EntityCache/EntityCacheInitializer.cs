@@ -14,7 +14,8 @@ public class EntityCacheInitializer(
     QuestionViewMmapCache _questionViewMmapCache,
     PageChangeMmapCache _pageChangeMmapCache,
     MmapCacheRefreshService _mmapCacheRefreshService,
-    AiModelWhitelistRepo _aiModelWhitelistRepo) : IRegisterAsInstancePerLifetime
+    AiModelWhitelistRepo _aiModelWhitelistRepo,
+    DbSettingsRepo _dbSettingsRepo) : IRegisterAsInstancePerLifetime
 {
     private Stopwatch _stopWatch = null!;
     private string _customMessage = "";
@@ -47,6 +48,7 @@ public class EntityCacheInitializer(
         try
         {
             _aiModelWhitelistRepo.InitializeCache();
+            AiModelCache.SetImagePromptModelId(_dbSettingsRepo.GetImagePromptModelId());
             Log.Information("{Elapsed} - EntityCache AiModelsCached{CustomMessage}", _stopWatch.Elapsed, _customMessage);
         }
         catch (Exception ex)

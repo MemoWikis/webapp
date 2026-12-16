@@ -87,4 +87,13 @@ public static class AiModelCache
     {
         Initialize(models);
     }
+
+    private static string? _imagePromptModelId;
+
+    public static string? GetImagePromptModelId() => _imagePromptModelId;
+
+    public static void SetImagePromptModelId(string? modelId)
+    {
+        _imagePromptModelId = modelId;
+    }
 }

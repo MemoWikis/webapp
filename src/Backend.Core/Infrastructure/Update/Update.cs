@@ -23,6 +23,8 @@ public class Update(
             .Add(291, () => UpdateToVs291.Run(_nhibernateSession))
             .Add(292, () => UpdateToVs292.Run(_nhibernateSession))
             .Add(293, () => UpdateToVs293.Run(_nhibernateSession))
+            .Add(294, () => UpdateToVs294.Run(_nhibernateSession))
+            .Add(295, () => UpdateToVs295.Run(_nhibernateSession))
             .Run();
     }
 }

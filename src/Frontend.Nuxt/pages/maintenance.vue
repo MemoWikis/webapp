@@ -842,6 +842,7 @@ const modelToDelete = ref<WhitelistedModel | null>(null)
 const editingCostRate = ref<{ id: number, value: string } | null>(null)
 const editingDisplayName = ref<{ id: number, value: string } | null>(null)
 const editingPrices = ref<{ id: number, inputPrice: string, outputPrice: string } | null>(null)
+const imagePromptModelId = ref<string | null>(null)
 
 // Helper function to parse price strings (handles both dot and comma as decimal separator)
 const parsePrice = (value: string): number => {
@@ -865,6 +866,7 @@ const loadWhitelistedModels = async () => {
 
     if (result?.success) {
         whitelistedModels.value = result.models
+        imagePromptModelId.value = result.imagePromptModelId
     }
 }
 
@@ -976,6 +978,28 @@ const unarchiveModel = async (model: WhitelistedModel) => {
     if (result?.success) {
         model.isEnabled = true
         showMessage(`${model.displayName} unarchived`, 'success')
+    } else {
+        showMessage(`Error: ${result?.data || 'Unknown error'}`, 'error')
+    }
+}
+
+const saveImagePromptModel = async (modelId: string | null) => {
+    if (!antiForgeryToken.value) return
+
+    const data = new FormData()
+    data.append('__RequestVerificationToken', antiForgeryToken.value)
+    data.append('modelId', modelId ?? '')
+
+    const result = await $api<VueMaintenanceResult>('/apiVue/VueMaintenance/SetImagePromptModel', {
+        body: data,
+        method: 'POST',
+        mode: 'cors',
+        credentials: 'include'
+    })
+
+    if (result?.success) {
+        imagePromptModelId.value = modelId
+        showMessage('Image prompt model updated', 'success')
     } else {
         showMessage(`Error: ${result?.data || 'Unknown error'}`, 'error')
     }
@@ -1225,14 +1249,15 @@ onMounted(() => {
                 :provider-models="providerModels" :fetching-models="fetchingModels" :editing-cost-rate="editingCostRate"
                 :editing-display-name="editingDisplayName" :editing-prices="editingPrices"
                 :show-delete-confirm-modal="showDeleteConfirmModal" :model-to-delete="modelToDelete"
-                @load-whitelisted-models="loadWhitelistedModels" @fetch-all-provider-models="fetchAllProviderModels"
-                @start-edit-cost-rate="startEditCostRate" @save-cost-rate="saveCostRate"
-                @cancel-edit-cost-rate="cancelEditCostRate" @start-edit-display-name="startEditDisplayName"
-                @save-display-name="saveDisplayName" @cancel-edit-display-name="cancelEditDisplayName"
-                @start-edit-prices="startEditPrices" @save-prices="savePrices" @cancel-edit-prices="cancelEditPrices"
+                :image-prompt-model-id="imagePromptModelId" @load-whitelisted-models="loadWhitelistedModels"
+                @fetch-all-provider-models="fetchAllProviderModels" @start-edit-cost-rate="startEditCostRate"
+                @save-cost-rate="saveCostRate" @cancel-edit-cost-rate="cancelEditCostRate"
+                @start-edit-display-name="startEditDisplayName" @save-display-name="saveDisplayName"
+                @cancel-edit-display-name="cancelEditDisplayName" @start-edit-prices="startEditPrices"
+                @save-prices="savePrices" @cancel-edit-prices="cancelEditPrices"
                 @confirm-delete-model="confirmDeleteModel" @execute-delete="executeDelete" @cancel-delete="cancelDelete"
                 @toggle-whitelist="toggleWhitelist" @archive-model="archiveModel" @unarchive-model="unarchiveModel"
-                @update:editing-cost-rate="editingCostRate = $event"
+                @save-image-prompt-model="saveImagePromptModel" @update:editing-cost-rate="editingCostRate = $event"
                 @update:editing-display-name="editingDisplayName = $event"
                 @update:editing-prices="editingPrices = $event" />
 

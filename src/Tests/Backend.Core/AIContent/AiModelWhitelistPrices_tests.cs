@@ -13,7 +13,7 @@ class AiModelWhitelistPrices_tests : BaseTestHarness
         {
             ModelId = "test-model-prices",
             DisplayName = "Test Model for Prices",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 1.0m,
             InputPricePerMillion = 3.00m,
             OutputPricePerMillion = 15.00m,
@@ -46,7 +46,7 @@ class AiModelWhitelistPrices_tests : BaseTestHarness
         {
             ModelId = "test-model-default-prices",
             DisplayName = "Test Model Default Prices",
-            Provider = AiModelProvider.OpenAI,
+            Provider = AiTextModelProvider.OpenAI,
             TokenCostMultiplier = 1.0m,
             IsEnabled = true
             // InputPricePerMillion and OutputPricePerMillion not set
@@ -77,7 +77,7 @@ class AiModelWhitelistPrices_tests : BaseTestHarness
         {
             ModelId = "test-model-update-prices",
             DisplayName = "Test Model Update Prices",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 1.0m,
             InputPricePerMillion = 1.00m,
             OutputPricePerMillion = 5.00m,
@@ -117,7 +117,7 @@ class AiModelWhitelistPrices_tests : BaseTestHarness
         {
             ModelId = "test-model-fractional-prices",
             DisplayName = "Test Model Fractional Prices",
-            Provider = AiModelProvider.OpenAI,
+            Provider = AiTextModelProvider.OpenAI,
             TokenCostMultiplier = 0.5m,
             InputPricePerMillion = 0.1500m,  // $0.15 per million
             OutputPricePerMillion = 0.6000m,  // $0.60 per million
@@ -148,7 +148,7 @@ class AiModelWhitelistPrices_tests : BaseTestHarness
         {
             ModelId = "test-api-update-prices",
             DisplayName = "Test API Update Prices",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 1.0m,
             InputPricePerMillion = 0m,
             OutputPricePerMillion = 0m,
@@ -196,7 +196,7 @@ class AiModelWhitelistPrices_tests : BaseTestHarness
         {
             ModelId = "test-api-get-prices",
             DisplayName = "Test API Get Prices",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 2.0m,
             InputPricePerMillion = 5.00m,
             OutputPricePerMillion = 25.00m,

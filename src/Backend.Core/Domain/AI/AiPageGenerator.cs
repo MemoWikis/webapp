@@ -377,11 +377,11 @@ public class AiPageGenerator(
     private async Task<(string? responseText, int inputTokens, int outputTokens, string modelUsed)> GetAiResponse(string prompt, string modelId)
     {
         var model = _aiModelRegistry.GetModel(modelId);
-        var provider = model?.Provider ?? AiModelProvider.Anthropic;
+        var provider = model?.Provider ?? AiTextModelProvider.Anthropic;
         var actualModelId = !string.IsNullOrEmpty(modelId) ? modelId :
-            (provider == AiModelProvider.OpenAI ? Settings.OpenAIModel : Settings.AnthropicModel);
+            (provider == AiTextModelProvider.OpenAI ? Settings.OpenAIModel : Settings.AnthropicModel);
 
-        if (provider == AiModelProvider.OpenAI)
+        if (provider == AiTextModelProvider.OpenAI)
         {
             var chatGptResponse = await ChatGPTService.GetChatGptResponse(prompt, actualModelId);
             if (chatGptResponse == null)

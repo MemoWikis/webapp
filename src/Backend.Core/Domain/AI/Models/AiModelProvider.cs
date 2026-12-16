@@ -1,9 +1,10 @@
 /// <summary>
 /// Supported AI model providers
 /// </summary>
-public enum AiModelProvider
+public enum AiTextModelProvider
 {
     Anthropic,
     OpenAI,
-    Google
+    Google,
+    BlackForestLabs
 }

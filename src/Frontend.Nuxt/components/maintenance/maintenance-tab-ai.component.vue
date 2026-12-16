@@ -15,6 +15,7 @@ const props = defineProps<{
     editingPrices: { id: number, inputPrice: string, outputPrice: string } | null
     showDeleteConfirmModal: boolean
     modelToDelete: WhitelistedModel | null
+    imagePromptModelId: string | null
 }>()
 
 // Emits
@@ -30,6 +31,7 @@ const emit = defineEmits<{
     (event: 'update:editingPrices', value: { id: number, inputPrice: string, outputPrice: string } | null): void
     (event: 'savePrices', value: { id: number, inputPrice: string, outputPrice: string }): void
     (event: 'saveCostRate', value: { id: number, value: string }): void
+    (event: 'saveImagePromptModel', modelId: string | null): void
 }>()
 
 // Two-way binding for editingCostRate
@@ -117,12 +119,52 @@ const handlePriceKeydown = (event: KeyboardEvent) => {
     if ((event.key >= '0' && event.key <= '9') || event.key === '.' || event.key === ',') return
     event.preventDefault()
 }
+
+const enabledModels = computed(() =>
+    props.whitelistedModels.filter(m => m.isEnabled)
+)
+
+const selectedImagePromptModelId = ref<string | null>(null)
+
+watch(() => props.imagePromptModelId, (value) => {
+    selectedImagePromptModelId.value = value
+}, { immediate: true })
+
+const handleImagePromptModelChange = (event: Event) => {
+    const value = (event.target as HTMLSelectElement).value
+    const modelId = value === '' ? null : value
+    selectedImagePromptModelId.value = modelId
+    emit('saveImagePromptModel', modelId)
+}
+
+const isImagePromptModel = (model: WhitelistedModel) =>
+    model.modelId === props.imagePromptModelId
 </script>
 
 <template>
     <div class="tab-content">
         <!-- AI Models Management Panel -->
         <LayoutPanel title="AI Models Management">
+            <!-- Image Prompt Model Selection -->
+            <LayoutCard :size="LayoutCardSize.Large">
+                <div class="image-prompt-model-section">
+                    <h4>Image Prompt Generation Model</h4>
+                    <p class="setting-description">
+                        Select the AI model used for generating image prompts. If no model is selected, the cheapest
+                        enabled model will be used as fallback.
+                    </p>
+                    <div class="model-select-row">
+                        <select class="model-select" :value="selectedImagePromptModelId ?? ''"
+                            @change="handleImagePromptModelChange">
+                            <option value="">(Cheapest model - automatic)</option>
+                            <option v-for="model in enabledModels" :key="model.modelId" :value="model.modelId">
+                                {{ model.displayName || model.modelId }} ({{ model.provider }})
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </LayoutCard>
+
             <!-- Section 1: Whitelisted Models -->
             <LayoutCard :size="LayoutCardSize.Large">
                 <div class="ai-models-header">
@@ -232,8 +274,12 @@ const handlePriceKeydown = (event: KeyboardEvent) => {
                                     </template>
                                 </td>
                                 <td class="actions-cell">
+                                    <span v-if="isImagePromptModel(model)" class="image-prompt-badge"
+                                        title="Used for image prompt generation">
+                                        <font-awesome-icon icon="fa-solid fa-image" />
+                                    </span>
                                     <template
-                                        v-if="model.hasUsage && (model.inputPricePerMillion > 0 || model.outputPricePerMillion > 0)">
+                                        v-else-if="model.hasUsage && (model.inputPricePerMillion > 0 || model.outputPricePerMillion > 0)">
                                         <button v-if="model.isEnabled" class="btn-icon btn-archive"
                                             title="Archive (has usage data)" @click="emit('archiveModel', model)">
                                             <font-awesome-icon icon="fa-solid fa-box-archive" />
@@ -554,5 +600,40 @@ const handlePriceKeydown = (event: KeyboardEvent) => {
     color: @memo-grey-dark;
     font-style: italic;
     padding: 16px 0;
+}
+
+.image-prompt-model-section {
+    h4 {
+        margin: 0 0 4px 0;
+    }
+
+    .setting-description {
+        color: @memo-grey-dark;
+        font-size: 13px;
+        margin: 0 0 12px 0;
+    }
+
+    .model-select-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .model-select {
+        padding: 6px 12px;
+        border: 1px solid @memo-grey-light;
+        border-radius: 4px;
+        font-size: 14px;
+        min-width: 350px;
+        background: white;
+    }
+}
+
+.image-prompt-badge {
+    display: inline-flex;
+    align-items: center;
+    color: @memo-blue;
+    font-size: 14px;
+    padding: 4px 8px;
 }
 </style>

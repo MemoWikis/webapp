@@ -40,7 +40,7 @@ class AiModelWhitelistArchive_tests : BaseTestHarness
         {
             ModelId = "test-model-block-delete",
             DisplayName = "Test Block Delete",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 1.0m,
             InputPricePerMillion = 3.00m,
             OutputPricePerMillion = 15.00m,
@@ -71,7 +71,7 @@ class AiModelWhitelistArchive_tests : BaseTestHarness
         {
             ModelId = "test-model-allow-delete",
             DisplayName = "Test Allow Delete",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 1.0m,
             InputPricePerMillion = 3.00m,
             OutputPricePerMillion = 15.00m,
@@ -104,7 +104,7 @@ class AiModelWhitelistArchive_tests : BaseTestHarness
         {
             ModelId = "test-model-no-prices",
             DisplayName = "Test No Prices",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 1.0m,
             InputPricePerMillion = 0m,
             OutputPricePerMillion = 0m,
@@ -132,7 +132,7 @@ class AiModelWhitelistArchive_tests : BaseTestHarness
         {
             ModelId = "test-model-archive",
             DisplayName = "Test Archive",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 1.0m,
             InputPricePerMillion = 3.00m,
             OutputPricePerMillion = 15.00m,
@@ -163,7 +163,7 @@ class AiModelWhitelistArchive_tests : BaseTestHarness
         {
             ModelId = "test-model-unarchive",
             DisplayName = "Test Unarchive",
-            Provider = AiModelProvider.Anthropic,
+            Provider = AiTextModelProvider.Anthropic,
             TokenCostMultiplier = 1.0m,
             InputPricePerMillion = 3.00m,
             OutputPricePerMillion = 15.00m,

@@ -10469,6 +10469,7 @@ DROP TABLE IF EXISTS `setting`;
 CREATE TABLE `setting` (
     `Id` int NOT NULL AUTO_INCREMENT,
     `AppVersion` int DEFAULT NULL,
+    `ImagePromptModelId` varchar(255) DEFAULT NULL,
     `DateCreated` datetime DEFAULT NULL,
     `DateModified` datetime DEFAULT NULL,
     PRIMARY KEY (`Id`)

@@ -16,7 +16,8 @@ public class VueMaintenanceController(
     MmapCacheStatusService _mmapCacheStatusService,
     AiModelRegistry _aiModelRegistry,
     AiModelWhitelistRepo _aiModelWhitelistRepo,
-    AiUsageLogRepo _aiUsageLogRepo) : ApiBaseController
+    AiUsageLogRepo _aiUsageLogRepo,
+    DbSettingsRepo _dbSettingsRepo) : ApiBaseController
 {
     public readonly record struct VueMaintenanceResult(bool Success, string Data);
 
@@ -902,7 +903,8 @@ public class VueMaintenanceController(
 
     public readonly record struct GetWhitelistedModelsResponse(
         bool Success,
-        List<WhitelistedModel> Models);
+        List<WhitelistedModel> Models,
+        string? ImagePromptModelId);
 
     // Section 2: All available models grouped by provider only
     public readonly record struct AvailableModel(
@@ -944,7 +946,7 @@ public class VueMaintenanceController(
                 model.IsEnabled))
             .ToList();
 
-        return new GetWhitelistedModelsResponse(true, models);
+        return new GetWhitelistedModelsResponse(true, models, AiModelCache.GetImagePromptModelId());
     }
 
     /// <summary>
@@ -1010,7 +1012,7 @@ public class VueMaintenanceController(
         [FromForm] string modelProvider,
         [FromForm] string displayName)
     {
-        if (!Enum.TryParse<AiModelProvider>(modelProvider, out var provider))
+        if (!Enum.TryParse<AiTextModelProvider>(modelProvider, out var provider))
         {
             return new VueMaintenanceResult { Success = false, Data = "Invalid provider" };
         }
@@ -1049,6 +1051,11 @@ public class VueMaintenanceController(
             return new VueMaintenanceResult { Success = false, Data = "Model not found" };
         }
 
+        if (model.ModelId == AiModelCache.GetImagePromptModelId())
+        {
+            return new VueMaintenanceResult { Success = false, Data = "Model is currently used for image prompt generation. Change the selection first." };
+        }
+
         var hasPrices = model.InputPricePerMillion > 0 || model.OutputPricePerMillion > 0;
         if (hasPrices && _aiUsageLogRepo.HasUsageForModel(model.ModelId))
         {
@@ -1071,6 +1078,11 @@ public class VueMaintenanceController(
         if (model == null)
         {
             return new VueMaintenanceResult { Success = false, Data = "Model not found" };
+        }
+
+        if (model.ModelId == AiModelCache.GetImagePromptModelId())
+        {
+            return new VueMaintenanceResult { Success = false, Data = "Model is currently used for image prompt generation. Change the selection first." };
         }
 
         model.IsEnabled = false;
@@ -1099,6 +1111,24 @@ public class VueMaintenanceController(
         _aiModelWhitelistRepo.Flush();
         AiModelCache.AddOrUpdate(model);
         return new VueMaintenanceResult { Success = true, Data = "Model unarchived" };
+    }
+
+    [AccessOnlyAsAdmin]
+    [ValidateAntiForgeryToken]
+    [HttpPost]
+    public VueMaintenanceResult SetImagePromptModel([FromForm] string? modelId)
+    {
+        if (!string.IsNullOrEmpty(modelId))
+        {
+            var model = _aiModelWhitelistRepo.GetByModelId(modelId);
+            if (model == null || !model.IsEnabled)
+            {
+                return new VueMaintenanceResult { Success = false, Data = "Model not found or not enabled" };
+            }
+        }
+
+        _dbSettingsRepo.SetImagePromptModelId(string.IsNullOrEmpty(modelId) ? null : modelId);
+        return new VueMaintenanceResult { Success = true, Data = "Image prompt model updated" };
     }
 
     /// <summary>

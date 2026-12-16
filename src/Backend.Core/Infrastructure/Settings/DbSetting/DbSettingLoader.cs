@@ -21,4 +21,18 @@ public class DbSettingsRepo(ISession _session) : RepositoryDb<DbSettings>(_sessi
         base.Update(dbSettings);
         base.Flush();
     }
+
+    public string? GetImagePromptModelId()
+    {
+        return Get()?.ImagePromptModelId;
+    }
+
+    public void SetImagePromptModelId(string? modelId)
+    {
+        var dbSettings = Get();
+        dbSettings.ImagePromptModelId = modelId;
+        base.Update(dbSettings);
+        base.Flush();
+        AiModelCache.SetImagePromptModelId(modelId);
+    }
 }

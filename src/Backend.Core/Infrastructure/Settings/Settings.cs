@@ -95,6 +95,8 @@ public class Settings
     public static string AnthropicModel => _configuration["Anthropic:Model"]!;
     public static string AnthropicFallbackModel => _configuration["Anthropic:FallbackModel"] ?? "claude-sonnet-4-20250514";
     public static string AnthropicVersion => _configuration["Anthropic:Version"]!;
+    public static string BflApiKey => _configuration["BlackForestLabs:ApiKey"]!;
+    public static string BflModel => _configuration["BlackForestLabs:Model"] ?? "flux-2-klein-9b-preview";
 
     public static int FeaturedPageRootId => int.Parse(_configuration["FeaturedPage:RootId"]!);
     public static int FeaturedPageIntroId => int.Parse(_configuration["FeaturedPage:IntroId"]!);

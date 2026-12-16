@@ -90,7 +90,7 @@ public class AiModelRegistry(AiModelWhitelistRepo _whitelistRepo) : IRegisterAsI
             {
                 ModelId = m.Id,
                 DisplayName = m.DisplayName,
-                Provider = AiModelProvider.Anthropic
+                Provider = AiTextModelProvider.Anthropic
             }).ToList();
         }
         catch (Exception ex)
@@ -128,7 +128,7 @@ public class AiModelRegistry(AiModelWhitelistRepo _whitelistRepo) : IRegisterAsI
                 {
                     ModelId = m.Id,
                     DisplayName = FormatOpenAiDisplayName(m.Id),
-                    Provider = AiModelProvider.OpenAI
+                    Provider = AiTextModelProvider.OpenAI
                 }).ToList();
         }
         catch (Exception ex)
@@ -156,5 +156,5 @@ public class FetchedModel
 {
     public string ModelId { get; set; } = string.Empty;
     public string DisplayName { get; set; } = string.Empty;
-    public AiModelProvider Provider { get; set; }
+    public AiTextModelProvider Provider { get; set; }
 }

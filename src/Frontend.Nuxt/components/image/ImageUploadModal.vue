@@ -13,7 +13,8 @@ interface Props {
 const props = defineProps<Props>()
 enum ImageUploadMode {
     Wikimedia,
-    Custom
+    Custom,
+    Ai
 }
 const selectedImageUploadMode = ref<ImageUploadMode>(ImageUploadMode.Wikimedia)
 
@@ -22,10 +23,39 @@ const imageLoaded = ref(false)
 
 const primaryLabel = ref(t('image.upload.buttons.loadPreview'))
 watch(imageLoaded, (val) => {
-    if (val)
+    if (selectedImageUploadMode.value === ImageUploadMode.Ai) {
+        return
+    }
+    if (val) {
         primaryLabel.value = t('image.upload.buttons.useImage')
-    else primaryLabel.value = t('image.upload.buttons.loadPreview')
+    } else {
+        primaryLabel.value = t('image.upload.buttons.loadPreview')
+    }
 })
+
+interface StylePreset {
+    key: string
+    emoji: string
+    prompt: string
+}
+
+const stylePresets: StylePreset[] = [
+    { key: 'plush', emoji: '🧸', prompt: 'A soft, plush toy interpretation of the concept, everything made of fabric, felt, and stuffing, stitched seams visible, rounded shapes, cozy and friendly, objects slightly imperfect and handmade, soft interactions, warm emotional tone' },
+    { key: 'plastic', emoji: '🧼', prompt: 'A shiny plastic world, smooth surfaces, reflective materials, vibrant colors, toy-like objects, injection-molded look, clean edges, playful but artificial, slightly exaggerated proportions' },
+    { key: 'metal', emoji: '⚙️', prompt: 'A heavy industrial environment, all elements made of steel, iron, and mechanical parts, visible joints, gears, pistons, high weight and tension, functional and engineered feeling' },
+    { key: 'cardboard', emoji: '📦', prompt: 'A handcrafted world made from cardboard and paper, visible folds, cut edges, glue seams, layered structures, slightly rough textures, DIY aesthetic' },
+    { key: 'collage', emoji: '🧩', prompt: 'A mixed-material composition combining wood, metal, plastic, paper, and fabric, each element clearly distinct, collage-like assembly, contrasting textures, layered meaning' },
+    { key: 'fairytale', emoji: '🏰', prompt: 'A magical storybook interpretation, symbolic environments, slightly exaggerated proportions, whimsical elements, narrative feeling, objects behaving in metaphorical ways' },
+    { key: 'glass', emoji: '🧊', prompt: 'A transparent world made of glass and crystal, refractions, reflections, light passing through elements, fragile but precise, clean geometry' },
+    { key: 'nature', emoji: '🌿', prompt: 'A fully organic environment, elements made of plants, roots, water, stone, and growth patterns, natural processes representing the concept' },
+    { key: 'modular', emoji: '🧱', prompt: 'A modular construction world made of interlocking blocks, clear structure, repeatable units, visible assembly logic, playful but systematic' },
+    { key: 'neural', emoji: '🧠', prompt: 'A network-like environment inspired by neural structures, connections, signals flowing, organic-digital hybrid, emphasis on relationships and interactions' },
+    { key: 'energy', emoji: '🔥', prompt: 'A minimal but intense representation using only energy, light, vectors, motion, and fields, no human objects, pure abstraction of forces and interaction' },
+    { key: 'retro', emoji: '🕹️', prompt: 'A pixel-art inspired environment, grid-based structure, simplified forms, symbolic representation, nostalgic but functional, No Text!' },
+]
+
+const selectedStyle = ref<StylePreset>(stylePresets[0])
+const isGenerating = ref(false)
 
 const wikimediaUrl = ref('')
 const allowedExtensions = ['jpeg', 'jpg', 'png', 'svg', 'gif']
@@ -140,12 +170,62 @@ watch(customImgUrl, (url) => {
 })
 
 watch(selectedImageUploadMode, (mode) => {
-    if ((selectedImageUploadMode.value === ImageUploadMode.Wikimedia && wikiMediaPreviewUrl.value.length > 0) || (selectedImageUploadMode.value === ImageUploadMode.Custom && customImgUrl.value.length > 0))
+    if (mode === ImageUploadMode.Ai) {
+        imageLoaded.value = false
+        return
+    }
+    if ((selectedImageUploadMode.value === ImageUploadMode.Wikimedia && wikiMediaPreviewUrl.value.length > 0) || (selectedImageUploadMode.value === ImageUploadMode.Custom && customImgUrl.value.length > 0)) {
         imageLoaded.value = true
-    else imageLoaded.value = false
+    } else {
+        imageLoaded.value = false
+    }
 })
 
 const licenseConfirmed = ref(false)
+
+interface AiGenerateResponse {
+    success: boolean
+    errorMessage: string | null
+}
+
+const generateAiImage = async () => {
+    isGenerating.value = true
+    try {
+        const result = await $api<AiGenerateResponse>('/apiVue/AiImageGeneration/Generate', {
+            method: 'POST',
+            mode: 'cors',
+            credentials: 'include',
+            body: {
+                pageId: pageStore.id,
+                stylePreset: selectedStyle.value.prompt
+            },
+            onResponseError(context) {
+                $logger.error(`fetch Error: ${context.response?.statusText}`, [{ response: context.response, host: context.request }])
+            }
+        })
+
+        if (result.success) {
+            emit('close')
+            alertStore.openAlert(AlertType.Success, { text: t('image.upload.ai.success') })
+            pageStore.refreshPageImage()
+            resetModal()
+        } else {
+            alertStore.openAlert(AlertType.Error, { text: result.errorMessage ?? t('image.upload.ai.error') })
+        }
+    } catch {
+        alertStore.openAlert(AlertType.Error, { text: t('image.upload.ai.error') })
+    } finally {
+        isGenerating.value = false
+    }
+}
+
+const handlePrimaryAction = () => {
+    if (selectedImageUploadMode.value === ImageUploadMode.Ai) {
+        generateAiImage()
+    } else {
+        upload()
+    }
+}
 
 async function upload() {
     let url
@@ -189,11 +269,23 @@ async function upload() {
 }
 
 const disablePrimaryButton = computed(() => {
-    if (selectedImageUploadMode.value === ImageUploadMode.Wikimedia && imageLoaded.value)
+    if (selectedImageUploadMode.value === ImageUploadMode.Ai) {
+        return isGenerating.value
+    }
+    if (selectedImageUploadMode.value === ImageUploadMode.Wikimedia && imageLoaded.value) {
         return false
-    else if (selectedImageUploadMode.value === ImageUploadMode.Custom && imageLoaded.value && licenseConfirmed.value)
+    } else if (selectedImageUploadMode.value === ImageUploadMode.Custom && imageLoaded.value && licenseConfirmed.value) {
         return false
-    else return true
+    } else {
+        return true
+    }
+})
+
+const currentPrimaryLabel = computed(() => {
+    if (selectedImageUploadMode.value === ImageUploadMode.Ai) {
+        return isGenerating.value ? t('image.upload.ai.generating') : t('image.upload.ai.generate')
+    }
+    return primaryLabel.value
 })
 
 function resetModal() {
@@ -206,17 +298,19 @@ function resetModal() {
     customImgUrl.value = ''
     showTypeError.value = false
     licenseConfirmed.value = false
+    selectedStyle.value = stylePresets[0]
+    isGenerating.value = false
 }
 </script>
 
 <template>
-    <Modal :show="props.show" :show-cancel-btn="true" @close="emit('close')" @primary-btn="upload"
-        :primary-btn-label="primaryLabel" :disabled="disablePrimaryButton" container-class="image-upload-modal">
+    <Modal :show="props.show" :show-cancel-btn="true" @close="emit('close')" @primary-btn="handlePrimaryAction"
+        :primary-btn-label="currentPrimaryLabel" :disabled="disablePrimaryButton" container-class="image-upload-modal">
         <template v-slot:header>
             {{ t('image.upload.header') }}
         </template>
         <template v-slot:body>
-            <div class="upload-notice">
+            <div v-if="selectedImageUploadMode !== ImageUploadMode.Ai" class="upload-notice">
                 <font-awesome-icon :icon="['fas', 'circle-info']" class="upload-notice-icon" />
                 {{ t('image.upload.warnings.attention') }}
             </div>
@@ -232,19 +326,25 @@ function resetModal() {
                     <font-awesome-icon icon="fa-solid fa-upload" class="mode-tab-icon" />
                     {{ t('image.upload.options.custom') }}
                 </button>
+                <button class="mode-tab" :class="{ active: selectedImageUploadMode === ImageUploadMode.Ai }"
+                    @click="selectedImageUploadMode = ImageUploadMode.Ai">
+                    <font-awesome-icon icon="fa-solid fa-wand-magic-sparkles" class="mode-tab-icon" />
+                    {{ t('image.upload.options.ai') }}
+                </button>
             </div>
 
             <Transition name="fade">
                 <div v-if="selectedImageUploadMode === ImageUploadMode.Wikimedia" class="content">
                     <p class="wikimedia-hint">
                         {{ t('image.upload.wikimedia.info') }}
-                        <font-awesome-icon :icon="['fas', 'circle-info']"
-                            v-tooltip="t('image.upload.wikimedia.tip')" class="wikimedia-tip-icon" />
+                        <font-awesome-icon :icon="['fas', 'circle-info']" v-tooltip="t('image.upload.wikimedia.tip')"
+                            class="wikimedia-tip-icon" />
                     </p>
 
                     <div class="form-group">
                         <label class="input-label">{{ t('image.upload.wikimedia.urlLabel') }}</label>
-                        <input class="form-control wikimedia-url-input" v-model="wikimediaUrl" placeholder="https://commons.wikimedia.org/wiki/File:..." />
+                        <input class="form-control wikimedia-url-input" v-model="wikimediaUrl"
+                            placeholder="https://commons.wikimedia.org/wiki/File:..." />
                     </div>
                     <div v-if="showWikimediaError" class="alert alert-warning">
                         {{ t('image.upload.warnings.allowedFormats', { formats: allowedExtensions.join(', ') }) }}
@@ -288,6 +388,27 @@ function resetModal() {
                             <input type="checkbox" v-model="licenseConfirmed" class="license-checkbox" />
                             {{ t('image.upload.license.confirmation') }}
                         </label>
+                    </div>
+                </div>
+                <div v-else-if="selectedImageUploadMode === ImageUploadMode.Ai" class="ai-content">
+                    <p class="ai-info">
+                        <font-awesome-icon :icon="['fas', 'wand-magic-sparkles']" class="ai-info-icon" />
+                        {{ t('image.upload.ai.info') }}
+                    </p>
+
+                    <div class="style-label">{{ t('image.upload.ai.styleLabel') }}</div>
+                    <div class="style-grid">
+                        <button v-for="style in stylePresets" :key="style.key" class="style-card"
+                            :class="{ selected: selectedStyle.key === style.key }" @click="selectedStyle = style"
+                            :disabled="isGenerating">
+                            <span class="style-emoji">{{ style.emoji }}</span>
+                            <span class="style-name">{{ t(`image.upload.ai.styles.${style.key}`) }}</span>
+                        </button>
+                    </div>
+
+                    <div v-if="isGenerating" class="generating-indicator">
+                        <font-awesome-icon icon="fa-solid fa-spinner" spin class="generating-spinner" />
+                        {{ t('image.upload.ai.generating') }}
                     </div>
                 </div>
             </Transition>
@@ -495,6 +616,91 @@ function resetModal() {
     .license-checkbox {
         margin-top: 3px;
         flex-shrink: 0;
+    }
+}
+
+.ai-content {
+    .ai-info {
+        font-size: 14px;
+        line-height: 1.6;
+        color: @memo-grey-darker;
+        margin-bottom: 16px;
+
+        .ai-info-icon {
+            color: @memo-blue-link;
+            margin-right: 6px;
+        }
+    }
+
+    .style-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: @memo-grey-darker;
+        margin-bottom: 10px;
+    }
+
+    .style-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+
+        .style-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 8px;
+            border: 2px solid @memo-grey-light;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+
+            &:hover {
+                border-color: @memo-blue-link;
+                background: @memo-grey-lightest;
+            }
+
+            &.selected {
+                border-color: @memo-blue-link;
+                background: @memo-blue-light-transparent;
+            }
+
+            &:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+
+            .style-emoji {
+                font-size: 24px;
+                line-height: 1;
+            }
+
+            .style-name {
+                font-size: 11px;
+                text-align: center;
+                color: @memo-grey-darker;
+                line-height: 1.3;
+            }
+        }
+    }
+
+    .generating-indicator {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 20px;
+        padding: 16px;
+        background: @memo-grey-lightest;
+        border-radius: 8px;
+        font-size: 14px;
+        color: @memo-grey-darker;
+
+        .generating-spinner {
+            color: @memo-blue-link;
+            font-size: 18px;
+        }
     }
 }
 </style>

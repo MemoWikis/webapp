@@ -124,9 +124,9 @@ public class AiFlashCard(AiUsageLogRepo _aiUsageLogRepo) : IRegisterAsInstancePe
         var model = !string.IsNullOrEmpty(modelId)
             ? AiModelCache.GetByModelId(modelId)
             : null;
-        var provider = model?.Provider ?? AiModelProvider.Anthropic;
+        var provider = model?.Provider ?? AiTextModelProvider.Anthropic;
 
-        if (provider == AiModelProvider.OpenAI)
+        if (provider == AiTextModelProvider.OpenAI)
         {
             return await ChatGPTService.GenerateFlashcardsAsync(promptContent, modelId);
         }

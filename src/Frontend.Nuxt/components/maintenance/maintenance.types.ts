@@ -10,7 +10,12 @@ export enum JobStatus {
     NotFound = 3,
 }
 
-export type MaintenanceTabType = 'general' | 'quartz' | 'ai' | 'ai-costs' | 'cache'
+export type MaintenanceTabType =
+    | 'general'
+    | 'quartz'
+    | 'ai'
+    | 'ai-costs'
+    | 'cache'
 
 // ==================== Method Configuration ====================
 
@@ -98,6 +103,7 @@ export interface ProviderModels {
 export interface GetWhitelistedModelsResponse {
     success: boolean
     models: WhitelistedModel[]
+    imagePromptModelId: string | null
 }
 
 export interface GetAllProviderModelsResponse {

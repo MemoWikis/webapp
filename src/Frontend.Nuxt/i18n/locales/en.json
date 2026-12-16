@@ -1779,7 +1779,7 @@
             "description": "Description:"
         },
         "upload": {
-            "header": "Upload page image",
+            "header": "Page image",
             "buttons": {
                 "loadPreview": "Load preview",
                 "useImage": "Use image",
@@ -1791,7 +1791,8 @@
             },
             "options": {
                 "wikimedia": "Use images from Wikimedia.",
-                "custom": "Own images"
+                "custom": "Own images",
+                "ai": "AI image"
             },
             "wikimedia": {
                 "info": "Wikipedia/Wikimedia hosts millions of images that can be freely used. On Wikimedia Commons, you can specifically search for content.",
@@ -1816,6 +1817,28 @@
                 "licenseText": "(Text of the licence)",
                 "namePlaceholder": "Name",
                 "useWikimedia": "We kindly ask you to upload the image to Wikimedia and embed it that way."
+            },
+            "ai": {
+                "info": "Generate an AI image matching the page topic. Choose a visual style.",
+                "styleLabel": "Visual style",
+                "generate": "Generate image",
+                "generating": "Generating image...",
+                "success": "The AI image has been successfully generated and saved.",
+                "error": "Error generating image. Please try again.",
+                "styles": {
+                    "plush": "Plush / Soft Toy World",
+                    "plastic": "Glossy Plastic / Toy World",
+                    "metal": "Metal / Industrial World",
+                    "cardboard": "Cardboard / Paper Craft",
+                    "collage": "Mixed Materials Collage",
+                    "fairytale": "Fairy Tale / Storybook",
+                    "glass": "Glass / Crystal World",
+                    "nature": "Nature / Organic World",
+                    "modular": "Modular System World",
+                    "neural": "Neural / Brain-like World",
+                    "energy": "Energy / Pure Physics",
+                    "retro": "Retro Game / Pixel World"
+                }
             }
         }
     },
